@@ -164,11 +164,21 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .statut.modifie { color: var(--doux); }
 .retirer { margin-left: auto; }
 
-/* ---------- Bas de page ---------- */
-.navigation {
-  display: flex; gap: 14px; justify-content: space-between; margin: 34px 0 10px; flex-wrap: wrap;
+/* ---------- Boutons flottants photo précédente / suivante ---------- */
+.page-photo { padding-left: 104px; padding-right: 104px; max-width: 1300px; }
+.nav-flottant {
+  position: fixed; top: 50%; transform: translateY(-50%); z-index: 25;
+  width: 88px; padding: 16px 4px; border-radius: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  background: var(--bleu); color: #fff; text-decoration: none; text-align: center;
+  border: 3px solid #fff; box-shadow: 0 3px 12px rgba(0,0,0,.3);
+  -webkit-tap-highlight-color: transparent;
 }
-.navigation .bouton { flex: 1 1 240px; min-height: 70px; font-size: 23px; }
+.nav-flottant:active { background: var(--bleu-fonce); transform: translateY(-50%) scale(0.95); }
+.nav-flottant.gauche { left: 8px; }
+.nav-flottant.droite { right: 8px; }
+.nav-flottant .fleche { font-size: 34px; line-height: 1; }
+.nav-flottant .libelle { font-size: 14px; font-weight: 700; line-height: 1.2; }
 
 @media (max-width: 640px) {
   body { font-size: 19px; }
@@ -178,4 +188,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .barre .titre-photo { font-size: 20px; }
   .bouton { padding: 10px 14px; font-size: 19px; }
   .grille { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .page-photo { padding-left: 58px; padding-right: 58px; }
+  .nav-flottant { width: 48px; padding: 14px 2px; border-radius: 14px; border-width: 2px; }
+  .nav-flottant.gauche { left: 4px; }
+  .nav-flottant.droite { right: 4px; }
+  .nav-flottant .fleche { font-size: 26px; }
+  .nav-flottant .libelle { display: none; }
 }

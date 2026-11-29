@@ -212,16 +212,17 @@
 
     app.innerHTML = bandeaux() +
       '<div class="barre"><a class="bouton" href="#">◀ Toutes les photos</a><span class="titre-photo">Photo ' + i + ' sur ' + PHOTOS.length + '</span></div>' +
-      '<div class="page">' +
+      '<div class="page page-photo">' +
       '<div class="zone-photo"><div class="cadre-photo" id="cadre">' +
       '<img src="photos/' + esc(p.f) + '" width="' + p.w + '" height="' + p.h + '" alt="Photo ' + i + '" draggable="false">' + reperes + '</div>' +
       '<p class="aide-photo">' + (pers.length ? 'Touchez un <strong>numéro jaune</strong> pour écrire qui c\'est.' : 'Aucune personne n\'est repérée sur cette photo.') + '</p>' +
       '</div>' +
       (pers.length ? '<h2 class="titre-section">Les personnes sur la photo</h2><div class="fiches">' + fiches + '</div>' : '') +
-      '<div class="navigation">' +
-      '<a class="bouton" href="#photo-' + (i - 1) + '"' + (i > 1 ? '' : ' style="visibility:hidden"') + '>◀ Photo précédente</a>' +
-      '<a class="bouton principal" href="#photo-' + (i + 1) + '"' + (i < PHOTOS.length ? '' : ' style="visibility:hidden"') + '>Photo suivante ▶</a>' +
-      '</div></div>';
+      '</div>' +
+      (i > 1 ? '<a class="nav-flottant gauche" href="#photo-' + (i - 1) + '" aria-label="Photo précédente">' +
+        '<span class="fleche">◀</span><span class="libelle">Photo<br>précédente</span></a>' : '') +
+      (i < PHOTOS.length ? '<a class="nav-flottant droite" href="#photo-' + (i + 1) + '" aria-label="Photo suivante">' +
+        '<span class="fleche">▶</span><span class="libelle">Photo<br>suivante</span></a>' : '');
     majBandeau();
   }
 
