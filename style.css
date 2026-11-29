@@ -163,6 +163,42 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .statut.attente { color: var(--orange); }
 .statut.modifie { color: var(--doux); }
 
+/* ---------- Voir la photo en grand ---------- */
+.cadre-photo img { cursor: zoom-in; }
+.outil-grand { text-align: center; margin: 14px 0 0; }
+body.sans-defilement { overflow: hidden; }
+.visionneuse {
+  position: fixed; inset: 0; z-index: 100; background: #111; overflow: hidden;
+  touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab;
+}
+.visionneuse, .v-cadre { overflow: clip; }
+.v-cadre { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+.visionneuse .scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; --inv: 1; }
+.visionneuse .scene img { display: block; width: 100%; height: 100%; pointer-events: none; -webkit-user-drag: none; }
+.visionneuse .repere {
+  pointer-events: none; min-width: 0; min-height: 0;
+  border-width: calc(3px * var(--inv));
+  box-shadow: 0 0 0 calc(2px * var(--inv)) rgba(0,0,0,.55);
+}
+.visionneuse .repere .numero { transform: translate(-50%, -105%) scale(var(--inv)); transform-origin: 50% 100%; }
+.visionneuse .repere .nom-sur-photo { transform: translate(-50%, 4px) scale(var(--inv)); transform-origin: 50% 0; }
+.visionneuse .bouton { background: #fff; }
+.visionneuse .bouton[disabled] { opacity: 0.4; }
+.v-fermer {
+  position: absolute; z-index: 2; font-size: 22px; min-height: 64px;
+  top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+}
+.v-zoom {
+  position: absolute; z-index: 2; display: flex; gap: 12px;
+  bottom: max(16px, env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right));
+}
+.v-zoom .bouton { width: 72px; height: 72px; padding: 0; font-size: 40px; line-height: 1; }
+.v-aide {
+  position: absolute; z-index: 1; margin: 0; pointer-events: none;
+  left: max(12px, env(safe-area-inset-left)); right: 190px; bottom: max(20px, env(safe-area-inset-bottom));
+  color: #fff; font-size: 17px; text-shadow: 0 1px 3px #000;
+}
+
 /* ---------- Boutons flottants photo précédente / suivante ---------- */
 .page-photo { padding-left: 104px; padding-right: 104px; max-width: 1300px; }
 .nav-flottant {

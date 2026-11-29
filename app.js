@@ -180,19 +180,24 @@
       'px;background-position:' + (-px).toFixed(1) + 'px ' + (-py).toFixed(1) + 'px';
   }
 
+  // Cercles numérotés posés sur la photo (boutons sur la page, simple décor dans la visionneuse).
+  function htmlReperes(p, pers, cliquables) {
+    var grand = Math.max(p.w, p.h);
+    var balise = cliquables ? 'button' : 'div';
+    return pers.map(function (pe) {
+      var d = (pe.s || 8) / 100 * grand * 1.25;               // diamètre en px de la photo
+      var w = d / p.w * 100, h = d / p.h * 100;
+      return '<' + balise + ' class="repere"' + (cliquables ? ' data-repere="' + esc(pe.id) + '" aria-label="Personne ' + pe.n + '"' : '') +
+        ' style="left:' + pe.x + '%;top:' + pe.y + '%;width:' + w.toFixed(2) + '%;height:' + h.toFixed(2) + '%"><span class="numero">' + pe.n + '</span>' +
+        (pe.nom && pe.nom.trim() ? '<span class="nom-sur-photo">' + esc(pe.nom) + '</span>' : '') + '</' + balise + '>';
+    }).join('');
+  }
+
   function afficherPhoto(i) {
     var p = PHOTOS[i - 1];
     if (!p) { location.hash = ''; return; }
     var pers = personnes(p);
-    var grand = Math.max(p.w, p.h);
-
-    var reperes = pers.map(function (pe) {
-      var d = (pe.s || 8) / 100 * grand * 1.25;               // diamètre en px de la photo
-      var w = d / p.w * 100, h = d / p.h * 100;
-      return '<button class="repere" data-repere="' + esc(pe.id) + '" aria-label="Personne ' + pe.n + '" style="left:' + pe.x + '%;top:' + pe.y +
-        '%;width:' + w.toFixed(2) + '%;height:' + h.toFixed(2) + '%"><span class="numero">' + pe.n + '</span>' +
-        (pe.nom && pe.nom.trim() ? '<span class="nom-sur-photo">' + esc(pe.nom) + '</span>' : '') + '</button>';
-    }).join('');
+    var reperes = htmlReperes(p, pers, true);
 
     var fiches = pers.map(function (pe) {
       var k = cle(p.f, pe.id);
@@ -215,6 +220,7 @@
       '<div class="zone-photo"><div class="cadre-photo" id="cadre">' +
       '<img src="photos/' + esc(p.f) + '" width="' + p.w + '" height="' + p.h + '" alt="Photo ' + i + '" draggable="false">' + reperes + '</div>' +
       '<p class="aide-photo">' + (pers.length ? 'Touchez un <strong>numéro jaune</strong> pour écrire qui c\'est.' : 'Aucune personne n\'est repérée sur cette photo.') + '</p>' +
+      '<p class="outil-grand"><button class="bouton" data-grand>🔍 Voir la photo en grand</button></p>' +
       '</div>' +
       (pers.length ? '<h2 class="titre-section">Les personnes sur la photo</h2><div class="fiches">' + fiches + '</div>' : '') +
       '</div>' +
@@ -225,9 +231,15 @@
     majBandeau();
   }
 
+  // "#photo-12" = page de la photo 12 ; "#photo-12-grand" = la même, ouverte en grand.
+  function lireHash(h) {
+    var m = /^#photo-(\d+)(-grand)?$/.exec(h || '');
+    return m ? { n: parseInt(m[1], 10), grand: !!m[2] } : null;
+  }
+
   function photoCourante() {
-    var m = /^#photo-(\d+)$/.exec(location.hash);
-    return m ? PHOTOS[parseInt(m[1], 10) - 1] : null;
+    var h = lireHash(location.hash);
+    return h ? PHOTOS[h.n - 1] : null;
   }
 
   function eclairer(el) {
@@ -285,7 +297,162 @@
 
     if ((el = t.closest('[data-enregistrer]'))) { sauverFiche(el.closest('[data-fiche]'), true); return; }
 
+    if (t.closest('[data-grand]') || t.closest('#cadre')) {
+      var hc = lireHash(location.hash);
+      if (hc) { visionneuseParClic = true; location.hash = 'photo-' + hc.n + '-grand'; }
+    }
   });
+
+  // ---------------------------------------------------------------- visionneuse plein écran
+  var vis = null;                 // visionneuse ouverte : { el, scene, n, w, h, k, tx, ty }
+  var visionneuseParClic = false; // ouverte depuis la page (on referme avec "retour")
+  var K_MAX = 8;
+
+  function ouvrirVisionneuse(n) {
+    var p = PHOTOS[n - 1];
+    if (!p || (vis && vis.n === n)) return;
+    fermerVisionneuse();
+    var el = document.createElement('div');
+    el.className = 'visionneuse';
+    el.innerHTML =
+      '<div class="v-cadre"><div class="scene"><img src="photos/' + esc(p.f) + '" alt="Photo ' + n + ' en grand" draggable="false">' +
+      htmlReperes(p, personnes(p), false) + '</div></div>' +
+      '<button class="bouton v-fermer" data-v="fermer">✕ Fermer</button>' +
+      '<div class="v-zoom"><button class="bouton" data-v="moins" aria-label="Dézoomer">−</button>' +
+      '<button class="bouton" data-v="plus" aria-label="Zoomer">+</button></div>' +
+      '<p class="v-aide">Écartez deux doigts pour agrandir, glissez pour vous déplacer.</p>';
+    document.body.appendChild(el);
+    document.body.classList.add('sans-defilement');
+    vis = { el: el, scene: el.querySelector('.scene'), n: n, p: p, k: 1, tx: 0, ty: 0, w: 0, h: 0 };
+    ajusterVisionneuse();
+
+    // Version haute définition, chargée en arrière-plan.
+    var hd = new Image();
+    hd.onload = function () { if (vis && vis.n === n) vis.scene.querySelector('img').src = hd.src; };
+    hd.src = 'photos/grandes/' + p.f;
+
+    brancherGestes(el);
+  }
+
+  function fermerVisionneuse() {
+    if (!vis) return;
+    vis.el.remove();
+    vis = null;
+    visionneuseParClic = false;
+    document.body.classList.remove('sans-defilement');
+  }
+
+  function quitterVisionneuse() {
+    if (!vis) return;
+    if (visionneuseParClic) { history.back(); return; }   // le "hashchange" la refermera
+    var n = vis.n;
+    fermerVisionneuse();
+    history.replaceState(null, '', '#photo-' + n);
+    hashPrecedent = location.hash;
+  }
+
+  // Taille "photo entière visible", puis zoom remis à 1.
+  function ajusterVisionneuse() {
+    if (!vis) return;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var r = Math.min(vw / vis.p.w, vh / vis.p.h);
+    vis.w = vis.p.w * r; vis.h = vis.p.h * r;
+    vis.scene.style.width = vis.w + 'px';
+    vis.scene.style.height = vis.h + 'px';
+    vis.k = 1;
+    appliquer();
+  }
+
+  function appliquer() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var W = vis.w * vis.k, H = vis.h * vis.k;
+    vis.tx = W <= vw ? (vw - W) / 2 : Math.min(0, Math.max(vw - W, vis.tx));
+    vis.ty = H <= vh ? (vh - H) / 2 : Math.min(0, Math.max(vh - H, vis.ty));
+    vis.scene.style.transform = 'translate(' + vis.tx + 'px,' + vis.ty + 'px) scale(' + vis.k + ')';
+    vis.scene.style.setProperty('--inv', 1 / vis.k);
+    var moins = vis.el.querySelector('[data-v="moins"]');
+    var plus = vis.el.querySelector('[data-v="plus"]');
+    moins.disabled = vis.k <= 1.001;
+    plus.disabled = vis.k >= K_MAX - 0.001;
+  }
+
+  // Zoom en gardant le point (x, y) de l'écran immobile.
+  function zoomerEn(x, y, k) {
+    k = Math.max(1, Math.min(K_MAX, k));
+    vis.tx = x - (x - vis.tx) * (k / vis.k);
+    vis.ty = y - (y - vis.ty) * (k / vis.k);
+    vis.k = k;
+    appliquer();
+  }
+
+  function brancherGestes(el) {
+    var doigts = {};
+    var dernierTap = 0, departTap = null;
+
+    // Safari (iPad) : empêcher le zoom de toute la page pendant qu'on pince la photo.
+    el.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+    el.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]');
+      if (!b) return;
+      var a = b.getAttribute('data-v');
+      var cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      if (a === 'fermer') quitterVisionneuse();
+      else if (a === 'plus') zoomerEn(cx, cy, vis.k * 1.6);
+      else if (a === 'moins') zoomerEn(cx, cy, vis.k / 1.6);
+    });
+
+    el.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('[data-v]')) return;
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* sans importance */ }
+      doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      departTap = Object.keys(doigts).length === 1 ? { x: e.clientX, y: e.clientY, t: Date.now() } : null;
+    });
+
+    el.addEventListener('pointermove', function (e) {
+      var d = doigts[e.pointerId];
+      if (!d || !vis) return;
+      var ids = Object.keys(doigts);
+      if (ids.length === 1) {
+        vis.tx += e.clientX - d.x; vis.ty += e.clientY - d.y;
+        appliquer();
+      } else if (ids.length === 2) {
+        var autre = doigts[ids[0] == e.pointerId ? ids[1] : ids[0]];
+        var avant = Math.hypot(d.x - autre.x, d.y - autre.y);
+        var apres = Math.hypot(e.clientX - autre.x, e.clientY - autre.y);
+        var mx = (e.clientX + autre.x) / 2, my = (e.clientY + autre.y) / 2;
+        vis.tx += (e.clientX - d.x) / 2; vis.ty += (e.clientY - d.y) / 2;
+        if (avant > 10) zoomerEn(mx, my, vis.k * apres / avant); else appliquer();
+      }
+      if (departTap && Math.hypot(e.clientX - departTap.x, e.clientY - departTap.y) > 12) departTap = null;
+      d.x = e.clientX; d.y = e.clientY;
+    });
+
+    function relacher(e) {
+      if (!doigts[e.pointerId]) return;
+      delete doigts[e.pointerId];
+      // Double toucher : agrandir à cet endroit, ou revenir à la photo entière.
+      if (departTap && e.type === 'pointerup' && Date.now() - departTap.t < 300) {
+        var maintenant = Date.now();
+        if (maintenant - dernierTap < 350) {
+          if (vis.k > 1.2) zoomerEn(e.clientX, e.clientY, 1); else zoomerEn(e.clientX, e.clientY, 3);
+          dernierTap = 0;
+        } else dernierTap = maintenant;
+      }
+      departTap = null;
+    }
+    el.addEventListener('pointerup', relacher);
+    el.addEventListener('pointercancel', relacher);
+
+    el.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      zoomerEn(e.clientX, e.clientY, vis.k * Math.exp(-e.deltaY * 0.002));
+    }, { passive: false });
+  }
+
+  window.addEventListener('resize', ajusterVisionneuse);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') quitterVisionneuse(); });
 
   app.addEventListener('input', function (e) {
     if (e.target.matches('[data-champ]')) sauverFiche(e.target.closest('[data-fiche]'), false);
@@ -309,15 +476,25 @@
   // ---------------------------------------------------------------- navigation
   var hashPrecedent = location.hash;
   function router() {
-    var m = /^#photo-(\d+)$/.exec(location.hash);
-    if (m) afficherPhoto(parseInt(m[1], 10)); else afficherAccueil();
+    var h = lireHash(location.hash);
+    if (h) {
+      afficherPhoto(h.n);
+      if (h.grand) ouvrirVisionneuse(h.n); else fermerVisionneuse();
+    } else {
+      fermerVisionneuse();
+      afficherAccueil();
+    }
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', function () {
-    var ancien = hashPrecedent; hashPrecedent = location.hash;
-    var mm = /^#photo-(\d+)$/.exec(ancien);
-    if (mm) {               // enregistrer les frappes de la photo qu'on quitte
-      var pa = PHOTOS[parseInt(mm[1], 10) - 1];
+    var ancien = lireHash(hashPrecedent); hashPrecedent = location.hash;
+    var nouveau = lireHash(location.hash);
+    if (ancien && nouveau && ancien.n === nouveau.n) {   // même photo : ouvrir / fermer en grand
+      if (nouveau.grand) ouvrirVisionneuse(nouveau.n); else fermerVisionneuse();
+      return;
+    }
+    if (ancien) {           // enregistrer les frappes de la photo qu'on quitte
+      var pa = PHOTOS[ancien.n - 1];
       document.querySelectorAll('[data-fiche]').forEach(function (fe) {
         var k = pa && cle(pa.f, fe.getAttribute('data-fiche'));
         if (k && minuteries[k]) {
@@ -336,8 +513,8 @@
   window.addEventListener('online', envoyer);
 
   function rafraichir() {
-    var m = /^#photo-(\d+)$/.exec(location.hash);
-    if (m) afficherPhoto(parseInt(m[1], 10)); else afficherAccueil();
+    var h = lireHash(location.hash);
+    if (h) afficherPhoto(h.n); else afficherAccueil();
   }
 
   router();
