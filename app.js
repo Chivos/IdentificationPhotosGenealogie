@@ -201,9 +201,9 @@
         '<button class="visage" data-voir="' + esc(pe.id) + '" aria-label="Montrer sur la photo" style="' + styleVisage(p, pe, 130) + '"><span class="numero">' + pe.n + '</span></button>' +
         '<div><h3>Personne n° ' + pe.n + '</h3>' +
         '<label for="nom-' + esc(pe.id) + '">Qui est-ce ? (nom, prénom)</label>' +
-        '<input type="text" id="nom-' + esc(pe.id) + '" data-champ="nom" value="' + esc(pe.nom) + '" autocomplete="off" autocorrect="off" spellcheck="false">' +
+        '<input type="text" id="nom-' + esc(pe.id) + '" data-champ="nom" maxlength="200" value="' + esc(pe.nom) + '" autocomplete="off" autocorrect="off" spellcheck="false">' +
         '<label for="texte-' + esc(pe.id) + '">Ce que vous savez sur cette personne</label>' +
-        '<textarea id="texte-' + esc(pe.id) + '" data-champ="texte" placeholder="Par exemple : lien de parenté, métier, où elle habitait…">' + esc(pe.texte) + '</textarea>' +
+        '<textarea id="texte-' + esc(pe.id) + '" data-champ="texte" maxlength="5000" placeholder="Par exemple : lien de parenté, métier, où elle habitait…">' + esc(pe.texte) + '</textarea>' +
         '<div class="actions-fiche"><button class="bouton vert" data-enregistrer>Enregistrer</button>' +
         '<span class="statut' + (dejaEnvoye ? '' : ' attente') + '" data-statut="' + esc(k) + '">' + (dejaEnvoye ? '' : '⏳ Sera envoyé plus tard') + '</span>' +
         '</div></div></div>';
