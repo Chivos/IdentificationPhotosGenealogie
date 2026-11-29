@@ -8,13 +8,11 @@
   var URL_SHEET = ((window.CONFIG && window.CONFIG.URL_GOOGLE_SHEET) || '').trim();
   var LS_DONNEES = 'qui-photo-donnees-v1';
   var LS_ENVOIS = 'qui-photo-envois-v1';
-  var LS_NOMS_VISIBLES = 'qui-photo-noms-visibles';
 
   var donnees = lireLocal(LS_DONNEES, {});   // ce que l'on sait (clé -> fiche)
   var envois = lireLocal(LS_ENVOIS, {});     // fiches pas encore envoyées
   var envoiEnCours = false;
   var relance = null;
-  var modeAjout = false;
   var minuteries = {};
   var app = document.getElementById('app');
 
@@ -150,7 +148,6 @@
   }
 
   function afficherAccueil() {
-    modeAjout = false;
     var totalNoms = 0, totalPers = 0;
     var cartes = PHOTOS.map(function (p, i) {
       var pers = personnes(p);
@@ -188,7 +185,6 @@
     var p = PHOTOS[i - 1];
     if (!p) { location.hash = ''; return; }
     var pers = personnes(p);
-    var nomsVisibles = lireLocal(LS_NOMS_VISIBLES, true);
     var grand = Math.max(p.w, p.h);
 
     var reperes = pers.map(function (pe) {
@@ -214,33 +210,19 @@
         '<button class="bouton discret retirer" data-retirer>Retirer ce cercle</button></div></div></div>';
     }).join('');
 
-    var rp = fiche(p.f, 'photo') || {};
-    var kp = cle(p.f, 'photo');
-    var fichePhoto = '<div class="fiche fiche-photo" data-fiche="photo"><div>' +
-      '<label for="texte-photo">Où et quand a été prise cette photo ? (lieu, année, occasion…)</label>' +
-      '<textarea id="texte-photo" data-champ="texte">' + esc(rp.texte || '') + '</textarea>' +
-      '<div class="actions-fiche"><button class="bouton vert" data-enregistrer>Enregistrer</button>' +
-      '<span class="statut" data-statut="' + esc(kp) + '"></span></div></div></div>';
-
     app.innerHTML = bandeaux() +
       '<div class="barre"><a class="bouton" href="#">◀ Toutes les photos</a><span class="titre-photo">Photo ' + i + ' sur ' + PHOTOS.length + '</span></div>' +
       '<div class="page">' +
-      '<div class="zone-photo"><div class="cadre-photo' + (nomsVisibles ? '' : ' cacher-noms') + '" id="cadre">' +
+      '<div class="zone-photo"><div class="cadre-photo" id="cadre">' +
       '<img src="photos/' + esc(p.f) + '" width="' + p.w + '" height="' + p.h + '" alt="Photo ' + i + '" draggable="false">' + reperes + '</div>' +
-      '<div id="zone-consigne-ajout"></div>' +
       '<p class="aide-photo">' + (pers.length ? 'Touchez un <strong>numéro jaune</strong> pour écrire qui c\'est.' : 'Aucune personne n\'est repérée sur cette photo.') + '</p>' +
-      '<div class="outils-photo">' +
-      '<button class="bouton" data-ajouter>➕ Il manque quelqu\'un</button>' +
-      (pers.length ? '<button class="bouton discret" data-noms>' + (nomsVisibles ? 'Cacher les noms sur la photo' : 'Montrer les noms sur la photo') + '</button>' : '') +
-      '</div></div>' +
+      '</div>' +
       (pers.length ? '<h2 class="titre-section">Les personnes sur la photo</h2><div class="fiches">' + fiches + '</div>' : '') +
-      '<h2 class="titre-section">La photo</h2><div class="fiches">' + fichePhoto + '</div>' +
       '<div class="navigation">' +
       '<a class="bouton" href="#photo-' + (i - 1) + '"' + (i > 1 ? '' : ' style="visibility:hidden"') + '>◀ Photo précédente</a>' +
       '<a class="bouton principal" href="#photo-' + (i + 1) + '"' + (i < PHOTOS.length ? '' : ' style="visibility:hidden"') + '>Photo suivante ▶</a>' +
       '</div></div>';
     majBandeau();
-    majConsigneAjout();
   }
 
   function photoCourante() {
@@ -254,16 +236,6 @@
     void el.offsetWidth;
     el.classList.add('eclaire');
     setTimeout(function () { el.classList.remove('eclaire'); }, 2500);
-  }
-
-  function majConsigneAjout() {
-    var z = document.getElementById('zone-consigne-ajout');
-    var cadre = document.getElementById('cadre');
-    if (!z || !cadre) return;
-    cadre.classList.toggle('mode-ajout', modeAjout);
-    z.innerHTML = modeAjout
-      ? '<div class="consigne-ajout"><span>👆 Touchez maintenant le visage de la personne sur la photo.</span><button class="bouton discret" data-annuler-ajout>Annuler</button></div>'
-      : '';
   }
 
   // ---------------------------------------------------------------- actions
@@ -298,32 +270,6 @@
 
     if ((el = t.closest('[data-aller]'))) { location.hash = 'photo-' + el.getAttribute('data-aller'); return; }
 
-    if ((el = t.closest('[data-annuler-ajout]'))) { modeAjout = false; majConsigneAjout(); return; }
-
-    if ((el = t.closest('[data-ajouter]'))) {
-      modeAjout = true; majConsigneAjout();
-      document.getElementById('cadre').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
-
-    if (modeAjout && t.closest('#cadre')) {
-      var p = photoCourante();
-      var img = document.querySelector('#cadre img');
-      var rect = img.getBoundingClientRect();
-      var x = (e.clientX - rect.left) / rect.width * 100;
-      var y = (e.clientY - rect.top) / rect.height * 100;
-      if (x < 0 || x > 100 || y < 0 || y > 100) return;
-      var tailles = personnes(p).map(function (q) { return q.s; }).sort(function (a, b) { return a - b; });
-      var s = tailles.length ? tailles[Math.floor(tailles.length / 2)] : 8;
-      var pid = 'm' + Date.now();
-      enregistrer(p.f, pid, { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, taille: s, nom: '', texte: '', supprime: false });
-      modeAjout = false;
-      afficherPhoto(numeroPhoto(p));
-      var f = document.getElementById('fiche-' + pid);
-      if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); eclairer(f); }
-      return;
-    }
-
     if ((el = t.closest('[data-repere]'))) {
       var fiche_ = document.getElementById('fiche-' + el.getAttribute('data-repere'));
       if (fiche_) { fiche_.scrollIntoView({ behavior: 'smooth', block: 'start' }); eclairer(fiche_); }
@@ -350,14 +296,6 @@
       var y0 = window.scrollY;
       afficherPhoto(numeroPhoto(ph));
       window.scrollTo(0, y0);
-      return;
-    }
-
-    if ((el = t.closest('[data-noms]'))) {
-      var vis = !lireLocal(LS_NOMS_VISIBLES, true);
-      ecrireLocal(LS_NOMS_VISIBLES, vis);
-      document.getElementById('cadre').classList.toggle('cacher-noms', !vis);
-      el.textContent = vis ? 'Cacher les noms sur la photo' : 'Montrer les noms sur la photo';
     }
   });
 

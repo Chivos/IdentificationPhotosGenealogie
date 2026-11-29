@@ -2,7 +2,7 @@
 
 Page web pour faire identifier les personnes sur les 45 photos de famille.
 Chaque visage est repéré par un cercle jaune numéroté ; on touche le numéro et on écrit
-le nom et ce qu'on sait de la personne. On peut aussi noter le lieu et la date de chaque photo.
+le nom et ce qu'on sait de la personne.
 
 Les textes sont rangés dans une **feuille Google Sheets** (gratuite) : vous pouvez les lire
 directement depuis votre ordinateur, une ligne par personne et par photo.
@@ -83,14 +83,12 @@ Astuce pour la personne : en touchant une zone de texte, le clavier de l'iPad a 
 ## Comment ça marche (pour vous)
 
 - `donnees/photos.js` : la liste des photos et la position des visages, repérés automatiquement
-  (177 visages). Si un visage manque, la personne peut l'ajouter avec « Il manque quelqu'un » ;
-  si un cercle est en trop, « Retirer ce cercle ». Ces changements sont aussi enregistrés
-  dans la feuille.
+  (177 visages). Si un cercle est en trop, « Retirer ce cercle » l'enlève (enregistré aussi
+  dans la feuille, colonne `supprime`).
 - Les textes sont d'abord gardés sur la tablette, puis envoyés à la feuille. Sans internet,
   rien n'est perdu : l'envoi se fait automatiquement au retour de la connexion.
 - Dans la feuille, colonne `personne` : `v1`, `v2`… = visages repérés (même numéro que sur la
-  page si aucun cercle n'a été retiré), `m…` = personnes ajoutées à la main, `photo` = notes
-  sur la photo entière.
+  page si aucun cercle n'a été retiré).
 - Ne regénérez pas `donnees/photos.js` après le début des saisies : les identifiants `v1`, `v2`…
   doivent rester les mêmes.
 - Confidentialité : le dépôt GitHub et la feuille (via l'URL du script) sont accessibles

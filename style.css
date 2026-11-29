@@ -106,7 +106,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   display: block; max-width: 100%; max-height: 78vh; height: auto; width: auto;
   border-radius: 6px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.cadre-photo.mode-ajout { outline: 6px dashed var(--orange); outline-offset: 4px; cursor: crosshair; }
 
 .repere {
   position: absolute; transform: translate(-50%, -50%);
@@ -125,19 +124,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background: rgba(0,0,0,.72); color: #fff; font-size: 15px; font-weight: 600;
   padding: 2px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none;
 }
-.cacher-noms .repere .nom-sur-photo { display: none; }
 .repere.eclaire { border-color: #ff3b30; animation: eclair 0.5s ease-in-out 4 alternate; }
 .repere.eclaire .numero { background: #ff3b30; color: #fff; }
 @keyframes eclair { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.35); } }
 
 .aide-photo { font-size: 21px; margin: 10px 0 0; color: var(--doux); text-align: center; }
-.outils-photo { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 14px 0 6px; }
-
-.consigne-ajout {
-  background: var(--orange-clair); border: 3px solid var(--orange); color: #5a2d00;
-  border-radius: 14px; padding: 14px 18px; margin: 14px auto 0; max-width: 760px;
-  font-size: 22px; font-weight: 700; display: flex; align-items: center; gap: 14px; justify-content: space-between; flex-wrap: wrap;
-}
 
 /* ---------- Fiches personnes ---------- */
 .titre-section { font-size: 27px; margin: 30px 0 12px; }
@@ -148,7 +139,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   scroll-margin-top: 100px;
 }
 .fiche.eclaire { border-color: #ff3b30; box-shadow: 0 0 0 4px rgba(255,59,48,.25); }
-.fiche.fiche-photo { grid-template-columns: 1fr; }
 .visage {
   width: 130px; height: 130px; border-radius: 14px; border: 3px solid var(--repere);
   box-shadow: 0 0 0 2px #000; background-repeat: no-repeat; background-color: #ccc; padding: 0;
