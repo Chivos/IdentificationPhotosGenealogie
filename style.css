@@ -162,7 +162,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .statut.ok { color: var(--vert); }
 .statut.attente { color: var(--orange); }
 .statut.modifie { color: var(--doux); }
-.retirer { margin-left: auto; }
 
 /* ---------- Boutons flottants photo précédente / suivante ---------- */
 .page-photo { padding-left: 104px; padding-right: 104px; max-width: 1300px; }

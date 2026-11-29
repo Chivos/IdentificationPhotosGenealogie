@@ -23,7 +23,6 @@
   function cle(photo, pid) { return photo + '#' + pid; }
   function nombre(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
   function fiche(photo, pid) { var k = cle(photo, pid); return envois[k] || donnees[k] || null; }
-  function numeroPhoto(p) { return PHOTOS.indexOf(p) + 1; }
 
   // Personnes visibles sur une photo : visages repérés + ajoutés à la main, sauf retirés.
   function personnes(p) {
@@ -207,7 +206,7 @@
         '<textarea id="texte-' + esc(pe.id) + '" data-champ="texte" placeholder="Par exemple : lien de parenté, métier, où elle habitait…">' + esc(pe.texte) + '</textarea>' +
         '<div class="actions-fiche"><button class="bouton vert" data-enregistrer>Enregistrer</button>' +
         '<span class="statut' + (dejaEnvoye ? '' : ' attente') + '" data-statut="' + esc(k) + '">' + (dejaEnvoye ? '' : '⏳ Sera envoyé plus tard') + '</span>' +
-        '<button class="bouton discret retirer" data-retirer>Retirer ce cercle</button></div></div></div>';
+        '</div></div></div>';
     }).join('');
 
     app.innerHTML = bandeaux() +
@@ -286,18 +285,6 @@
 
     if ((el = t.closest('[data-enregistrer]'))) { sauverFiche(el.closest('[data-fiche]'), true); return; }
 
-    if ((el = t.closest('[data-retirer]'))) {
-      var fe = el.closest('[data-fiche]');
-      var num = fe.querySelector('h3').textContent;
-      if (!window.confirm('Retirer le cercle de la « ' + num + ' » ?\n(À faire seulement si ce n\'est pas une personne, ou si elle est en double.)')) return;
-      var ph = photoCourante();
-      var nomActuel = fe.querySelector('[data-champ="nom"]').value;
-      var texteActuel = fe.querySelector('[data-champ="texte"]').value;
-      enregistrer(ph.f, fe.getAttribute('data-fiche'), { nom: nomActuel, texte: texteActuel, supprime: true });
-      var y0 = window.scrollY;
-      afficherPhoto(numeroPhoto(ph));
-      window.scrollTo(0, y0);
-    }
   });
 
   app.addEventListener('input', function (e) {

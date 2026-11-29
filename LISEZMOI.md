@@ -83,12 +83,11 @@ Astuce pour la personne : en touchant une zone de texte, le clavier de l'iPad a 
 ## Comment ça marche (pour vous)
 
 - `donnees/photos.js` : la liste des photos et la position des visages, repérés automatiquement
-  (177 visages). Si un cercle est en trop, « Retirer ce cercle » l'enlève (enregistré aussi
-  dans la feuille, colonne `supprime`).
+  (144 visages, corrigés à la main). Pour ajouter ou retirer un cercle, il faut modifier ce fichier.
 - Les textes sont d'abord gardés sur la tablette, puis envoyés à la feuille. Sans internet,
   rien n'est perdu : l'envoi se fait automatiquement au retour de la connexion.
 - Dans la feuille, colonne `personne` : `v1`, `v2`… = visages repérés (même numéro que sur la
-  page si aucun cercle n'a été retiré).
+  page tant que la liste des cercles n'est pas modifiée).
 - Ne regénérez pas `donnees/photos.js` après le début des saisies : les identifiants `v1`, `v2`…
   doivent rester les mêmes.
 - Confidentialité : le dépôt GitHub et la feuille (via l'URL du script) sont accessibles
