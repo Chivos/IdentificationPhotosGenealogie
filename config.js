@@ -7,5 +7,5 @@
 //  restent uniquement sur l'appareil où ils ont été écrits.
 // =====================================================================
 window.CONFIG = {
-  URL_GOOGLE_SHEET: ""
+  URL_GOOGLE_SHEET: "https://script.google.com/macros/s/AKfycbwXvPgol8EBLAMpAXhnEyw-4V4ZGuHTsdXD05rgPoiE27hGarZsxU5tCLXsC5rDhLI57w/exec"
 };
