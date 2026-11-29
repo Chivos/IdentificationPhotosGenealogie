@@ -180,16 +180,15 @@
       'px;background-position:' + (-px).toFixed(1) + 'px ' + (-py).toFixed(1) + 'px';
   }
 
-  // Cercles numérotés posés sur la photo (boutons sur la page, simple décor dans la visionneuse).
-  function htmlReperes(p, pers, cliquables) {
+  // Cercles numérotés posés sur la photo de la page.
+  function htmlReperes(p, pers) {
     var grand = Math.max(p.w, p.h);
-    var balise = cliquables ? 'button' : 'div';
     return pers.map(function (pe) {
       var d = (pe.s || 8) / 100 * grand * 1.25;               // diamètre en px de la photo
       var w = d / p.w * 100, h = d / p.h * 100;
-      return '<' + balise + ' class="repere"' + (cliquables ? ' data-repere="' + esc(pe.id) + '" aria-label="Personne ' + pe.n + '"' : '') +
+      return '<button class="repere" data-repere="' + esc(pe.id) + '" aria-label="Personne ' + pe.n + '"' +
         ' style="left:' + pe.x + '%;top:' + pe.y + '%;width:' + w.toFixed(2) + '%;height:' + h.toFixed(2) + '%"><span class="numero">' + pe.n + '</span>' +
-        (pe.nom && pe.nom.trim() ? '<span class="nom-sur-photo">' + esc(pe.nom) + '</span>' : '') + '</' + balise + '>';
+        (pe.nom && pe.nom.trim() ? '<span class="nom-sur-photo">' + esc(pe.nom) + '</span>' : '') + '</button>';
     }).join('');
   }
 
@@ -197,7 +196,7 @@
     var p = PHOTOS[i - 1];
     if (!p) { location.hash = ''; return; }
     var pers = personnes(p);
-    var reperes = htmlReperes(p, pers, true);
+    var reperes = htmlReperes(p, pers);
 
     var fiches = pers.map(function (pe) {
       var k = cle(p.f, pe.id);
@@ -316,7 +315,7 @@
     el.className = 'visionneuse';
     el.innerHTML =
       '<div class="v-cadre"><div class="scene"><img src="photos/' + esc(p.f) + '" alt="Photo ' + n + ' en grand" draggable="false">' +
-      htmlReperes(p, personnes(p), false) + '</div></div>' +
+      '</div></div>' +
       '<button class="bouton v-fermer" data-v="fermer">✕ Fermer</button>' +
       '<div class="v-zoom"><button class="bouton" data-v="moins" aria-label="Dézoomer">−</button>' +
       '<button class="bouton" data-v="plus" aria-label="Zoomer">+</button></div>' +
@@ -369,7 +368,6 @@
     vis.tx = W <= vw ? (vw - W) / 2 : Math.min(0, Math.max(vw - W, vis.tx));
     vis.ty = H <= vh ? (vh - H) / 2 : Math.min(0, Math.max(vh - H, vis.ty));
     vis.scene.style.transform = 'translate(' + vis.tx + 'px,' + vis.ty + 'px) scale(' + vis.k + ')';
-    vis.scene.style.setProperty('--inv', 1 / vis.k);
     var moins = vis.el.querySelector('[data-v="moins"]');
     var plus = vis.el.querySelector('[data-v="plus"]');
     moins.disabled = vis.k <= 1.001;
