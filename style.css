@@ -52,7 +52,6 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   font-size: 23px; background: var(--carte); border: 2px solid var(--bord);
   border-radius: 16px; padding: 16px 20px; margin: 14px 0 22px;
 }
-.avancement { font-size: 20px; color: var(--doux); margin: 0 0 18px; }
 
 .grille {
   display: grid; gap: 18px;

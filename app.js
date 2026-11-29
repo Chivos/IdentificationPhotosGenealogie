@@ -147,11 +147,9 @@
   }
 
   function afficherAccueil() {
-    var totalNoms = 0, totalPers = 0;
     var cartes = PHOTOS.map(function (p, i) {
       var pers = personnes(p);
       var nommes = pers.filter(function (x) { return x.nom && x.nom.trim(); }).length;
-      totalNoms += nommes; totalPers += pers.length;
       var complete = pers.length > 0 && nommes === pers.length;
       var etat = pers.length === 0 ? 'Aucune personne repérée'
         : complete ? '✔ Tout le monde a un nom'
@@ -164,8 +162,6 @@
     app.innerHTML = bandeaux() +
       '<div class="page"><div class="entete"><h1>Qui est sur la photo ?</h1></div>' +
       '<div class="consigne">👉 <strong>Touchez une photo</strong> pour l\'ouvrir en grand, puis écrivez le nom des personnes que vous reconnaissez.</div>' +
-      '<p class="avancement">' + (totalNoms === 0 ? 'Personne n\'a encore été reconnu.' :
-        'Déjà ' + totalNoms + ' personne' + (totalNoms > 1 ? 's' : '') + ' reconnue' + (totalNoms > 1 ? 's' : '') + ' sur ' + totalPers + '. Merci !') + '</p>' +
       '<div class="grille">' + cartes + '</div></div>';
     majBandeau();
   }
